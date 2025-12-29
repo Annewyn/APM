@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="apm_widescreen.css">
+        <script type="text/javascript" src="general_functions.js"></script>
+        <script type="text/javascript" src="apm.js"></script>
+        <script type="text/javascript" src="musique.js"></script>
+        <script type="text/javascript" src="code.js"></script>
+        <script type="text/javascript" src="playlist.js"></script>
+    </head>
+    <body onload="init()">
+        <!-- https://www.w3schools.com/css/css_grid.asp
+            grid :  header {input files + chargement du temps des musiques, icones}
+                    content {bibli, playlists&tags, lecture}
+                    audio play(bas de playlists et tags)
+        -->
+        <div id="all_grids_container" class="affiche_biblio">
+
+            <div id="gridclass_header" class="gridclass_header">
+                <div class="gridclass_input_header">
+
+                    <label for="musics_file_input">Sélectionner des fichiers source :</label>
+                    <input type="file" id="musics_file_input" accept="audio/*, video/*" multiple onchange="progressbar_activation(event);initialisation(event)">
+                    <div>Chargement des temps des musiques : <div id="chargement_temps"></div></div>
+                </div>
+                    <!--icones de up et download, collées en haut à droite-->  
+                <div id="conteneur_icones" class="gridclass_icons_header">
+                    <div class="gridclass_icones_add_musics">
+                        <label for="musics_file_input">
+                            <img id="add_music_files_image" src="images/add_music_icon.png" alt="add musics" class="icon" title="Charger des musiques depuis l'appareil">
+                        </label>
+                    </div>
+                    <!--label for pour que le click sur plus se répercute sur input type file-->
+                    <div class="gridclass_icones_add_apm">
+                        <label for="add_apm_files">
+                            <img id="add_apm_files_image" src="images/plus_v2.svg" alt="Icons made from https://www.onlinewebfonts.com/icon is licensed by CC BY 4.0" class="icon" title="Charger des playlists depuis l'appareil">
+                        </label>
+                        <input id="add_apm_files" type="file" accept="*" multiple onchange="add_from_disk()" class="invisible">
+                    </div>
+                    <div class="gridclass_icones_bibli" onclick="smallscreen_affiche_different_body_div('affiche_biblio', 'bibliotheque')">
+                        <img id="bibli_image" src="images/note_musique_biblio.svg" alt="biblio" class="icon" title="Bibliothèque">
+                    </div>
+                    <div class="gridclass_icones_playt" onclick="smallscreen_affiche_different_body_div('affiche_playt', 'mid_contener')">
+                        <img id="playt_image" src="images/playt_icon.png" alt="playlists & tags" class="icon" title="Playlists et Tags">
+                    </div>
+                    <div class="gridclass_icones_playlist" onclick="smallscreen_affiche_different_body_div('affiche_playlist', 'right_contener')">
+                        <img id="playlist_image" src="images/playlist_icon.png" alt="playlist" class="icon" title="Liste de lecture">
+                    </div>
+                    <div class="gridclass_icones_upload icon-rien-save" onclick="upload()" title="Tout sauvegarder sur le serveur">
+                        <img id="upload" src="images/upload_icon.svg" alt="upload all files" class="icon">
+                    </div>
+                    <div class="gridclass_icones_download" onclick="download_all()" title="Tout télécharger en local">
+                        <img id="download" src="images/download-arrow.svg" alt="download all files" class="icon">
+                    </div>
+                    <div class="gridclass_icones_parameters" onclick="smallscreen_affiche_different_body_div('affiche_parametres', 'parameters_contener')" title="Paramètres">
+                        <img id="parameters" src="images/Gear_icon_svg.svg" alt="parameters" class="icon">
+                    </div>
+                </div>
+            </div>  
+
+            <!--contenant la bibliothèque des noms de musiques-->
+            <div id="bibliotheque" class="gridclass_biblio">
+                <h2>Bibliothèque</h2>
+                <span id="chargement_musiques" class="progressbar"></span><br>
+                <span id="musiques_affichees_sur_total"></span>
+                <input type="text" id="recherche_biblio" placeholder="rechercher un titre, un auteur" onkeyup="input_recherche_biblio(event)">
+                <input type="button" id="vide_recherche_biblio" value="x" onclick="recharge_recherche()" class="square_button">
+                <br>
+                <div id="biblio">
+                    <table id="biblio_table" class="whole_width">
+
+                    </table>
+                </div>
+            </div>
+            <!--contenant le champ de texte-->
+            <div id="mid_contener" class="gridclass_playt invisible">
+                <!--contenant la liste de playlists et de tags-->
+                <div id="playlist_tags_contener">
+                    <h2>Playlists & Tags</h2>
+                    <input type="button" value="+" onclick="affiche_code('', '')" class="square_button">
+                    <br>
+                    <!--a changer-->
+                    <div id="conteneur_playlists_tags_albums">
+                        <div id="conteneur_PLAYLIST"></div>
+                        <div id="conteneur_ALBUM"></div>
+                        <div id="conteneur_TAG"></div>
+                    </div>
+                <!-- <select id="emplacement_playlists" size="4" onchange="affiche_playlist_ou_tag()">
+                    
+                    </select>-->
+                </div>
+                <!--contenant le code-->
+                <div id="code_contener">
+                    <!--contenant le nom du code-->
+                    <div id="code_name_contener">
+                        <input type="text" id="code_name" placeholder="Nom du code">
+                        <input type="button" id="btn_enregistrer" value="Enregistrer" onclick="enregistrer_code()">
+                    </div>
+                    <!--contenant le texte du code-->
+                    <div id="code_text_contener">
+                        <textarea id="code" placeholder="Entrer le code ici..." rows="4" cols="40">
+                        </textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!--contenant les pistes en lecture-->
+            <div id="right_contener" class="gridclass_play invisible">
+                <h2>Lecture</h2>
+                <div id="playlist_contener"></div>
+            </div>
+            <!--contenant les paramètres-->
+            <div id="parameters_contener" class="gridclass_parameters invisible">
+            </div>
+
+            <!--contenant l'element audio-->
+            <div class="gridclass_audio_content">
+                <div id="audio_contener"></div>
+            </div>
+        </div>
+    </body>
+</html>
